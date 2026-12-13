@@ -4,7 +4,7 @@ import { KatchaWidget } from "./lib/index";
 class App extends Component {
   constructor() {
     super();
-    this.ArRef = React.createRef();
+    this.katchaRef = React.createRef();
   }
   getToken(token) {
   }
@@ -17,7 +17,7 @@ class App extends Component {
     return (
       <div>
         <KatchaWidget
-          ref={this.ArRef}
+          ref={this.katchaRef}
           site-key="4pmvo77wq2"
           callback={this.getToken}
           // reset_callback={this.checkCallback}

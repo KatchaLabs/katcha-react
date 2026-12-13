@@ -17,15 +17,9 @@ npm install /path/to/katcha-project/plugins/katcha-react
 
 The requirement for usage are the site-key prop. The component will automatically include and load the Katcha API library and append it to the body.
 
-### Automatic Fallback URLs
+### Widget script URL
 
-The component now includes automatic fallback URL loading. If the primary widget URL fails to load, it will automatically try alternative URLs in sequence:
-
-1. `widget.katcha.ir`
-2. `widget.katcha.net`
-3. `widget.katcha.co`
-
-Each URL attempt has a configurable timeout (default: 10 seconds). You can monitor URL loading failures using the `url_failed_callback` prop and listen for full script-loading failure using `script_loading_failed_callback`.
+By default, the component loads `https://widget.katcha.eu/1/api.js`. Use `api_url` to supply a different widget URL. Each attempt has a configurable timeout of 10 seconds by default. Use `url_failed_callback` to monitor individual attempts and `script_loading_failed_callback` to handle a final failure.
 
 - Basic:
 
@@ -36,7 +30,7 @@ import { KatchaWidget } from "katcha-react";
 class YOUR_COMPONENT_NAME extends Component {
   constructor() {
     super();
-    this.ArRef = React.createRef();
+    this.katchaRef = React.createRef();
   }
   getToken = (token) => {
     //do something with your token.
@@ -45,7 +39,7 @@ class YOUR_COMPONENT_NAME extends Component {
     return (
       <div>
         <KatchaWidget
-          ref={this.ArRef}
+          ref={this.katchaRef}
           site-key="YOUR_SITE_KEY"
           callback={this.getToken}
           theme="dark" //it's not required. Default is light
@@ -66,7 +60,7 @@ import { KatchaWidget } from "katcha-react";
 class YOUR_COMPONENT_NAME extends Component {
   constructor() {
     super();
-    this.ArRef = React.createRef();
+    this.katchaRef = React.createRef();
   }
 
   getToken = (token) => {
@@ -92,7 +86,7 @@ class YOUR_COMPONENT_NAME extends Component {
     return (
       <div>
         <KatchaWidget
-          ref={this.ArRef}
+          ref={this.katchaRef}
           site-key="YOUR_SITE_KEY"
           callback={this.getToken}
           timeout={15000} // 15 seconds per URL attempt
@@ -116,22 +110,22 @@ import { KatchaWidget } from "katcha-react";
 class KatchaReact extends React.Component {
   constructor() {
     super();
-    this.ArRef = React.createRef();
+    this.katchaRef = React.createRef();
   }
   onSuccess = (token) => {
     //do something with your token.
   };
   execute = () => {
-    this.ArRef.current.execute();
+    this.katchaRef.current.execute();
   };
   reset = () => {
-    this.ArRef.current.resetCaptcha();
+    this.katchaRef.current.resetCaptcha();
   };
   render() {
     return (
       <div>
         <KatchaWidget
-          ref={this.ArRef}
+          ref={this.katchaRef}
           site-key="YOUR_SITE_KEY"
           callback={this.onSuccess}
           invisible={true}
@@ -158,21 +152,21 @@ import { KatchaWidget } from "katcha-react";
 class KatchaReact extends React.Component {
   constructor() {
     super();
-    this.ArRef = React.createRef();
+    this.katchaRef = React.createRef();
   }
   execute = () => {
-    this.ArRef.current.execute().then((token) => {
+    this.katchaRef.current.execute().then((token) => {
       console.log(token);
     });
   };
   reset = () => {
-    this.ArRef.current.resetCaptcha();
+    this.katchaRef.current.resetCaptcha();
   };
   render() {
     return (
       <div>
         <KatchaWidget
-          ref={this.ArRef}
+          ref={this.katchaRef}
           site-key="YOUR_SITE_KEY"
           invisible={true}
         />
@@ -196,7 +190,7 @@ import React, { Component, createRef } from "react";
 import { KatchaWidget, KatchaWidgetHandle } from "katcha-react";
 
 class KatchaReact extends Component {
-  ArRef = createRef<KatchaWidgetHandle>();
+  katchaRef = createRef<KatchaWidgetHandle>();
 
   getToken = (token?: string) => {
     console.log("Captcha token from callback:", token);
@@ -207,7 +201,7 @@ class KatchaReact extends Component {
       <div>
         <h2>Katcha Basic Widget (Class Component)</h2>
         <KatchaWidget
-          ref={this.ArRef}
+          ref={this.katchaRef}
           site-key="YOUR_SITE_KEY"
           callback={this.getToken}
           theme="dark"

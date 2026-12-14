@@ -1,9 +1,10 @@
 {
-  "name": "katcha-react",
-  "version": "0.4.0",
+  "name": "@katcha/react",
+  "publishConfig": { "access": "public" },
+  "version": "0.4.1",
   "private": false,
   "description": "Katcha react library",
-  "author": "Yasaman Haghbin",
+  "author": "Katcha",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "types/index.d.ts",

@@ -11,7 +11,7 @@ Sign up at [Katcha](https://docs.katcha.eu/) to get your sitekey today. You need
 ## Installation
 
 You can install this library via npm with:
-npm install /path/to/katcha-project/plugins/katcha-react
+npm install @katcha/react
 
 ## Usage
 
@@ -25,7 +25,7 @@ By default, the component loads `https://widget.katcha.eu/1/api.js`. Use `api_ur
 
 ```javascript
 import React from "react";
-import { KatchaWidget } from "katcha-react";
+import { KatchaWidget } from "@katcha/react";
 
 class YOUR_COMPONENT_NAME extends Component {
   constructor() {
@@ -55,7 +55,7 @@ class YOUR_COMPONENT_NAME extends Component {
 
 ```javascript
 import React from "react";
-import { KatchaWidget } from "katcha-react";
+import { KatchaWidget } from "@katcha/react";
 
 class YOUR_COMPONENT_NAME extends Component {
   constructor() {
@@ -105,7 +105,7 @@ class YOUR_COMPONENT_NAME extends Component {
 
 ```javascript
 import React from "react";
-import { KatchaWidget } from "katcha-react";
+import { KatchaWidget } from "@katcha/react";
 
 class KatchaReact extends React.Component {
   constructor() {
@@ -147,7 +147,7 @@ export default KatchaReact;
 
 ```javascript
 import React from "react";
-import { KatchaWidget } from "katcha-react";
+import { KatchaWidget } from "@katcha/react";
 
 class KatchaReact extends React.Component {
   constructor() {
@@ -187,7 +187,7 @@ export default KatchaReact;
 
 ```Typescript
 import React, { Component, createRef } from "react";
-import { KatchaWidget, KatchaWidgetHandle } from "katcha-react";
+import { KatchaWidget, KatchaWidgetHandle } from "@katcha/react";
 
 class KatchaReact extends Component {
   katchaRef = createRef<KatchaWidgetHandle>();
@@ -219,7 +219,7 @@ export default KatchaReact;
 
 ```Typescript
 import React, { useRef } from 'react';
-import { KatchaWidget, KatchaWidgetHandle } from 'katcha-react';
+import { KatchaWidget, KatchaWidgetHandle } from '@katcha/react';
 
 const KatchaReact: React.FC = () => {
   const katchaRef = useRef<KatchaWidgetHandle>(null);
@@ -253,7 +253,7 @@ export default KatchaReact;
 
 ```TypeScript
 import React, { useRef } from 'react';
-import { KatchaWidget, KatchaWidgetHandle } from 'katcha-react';
+import { KatchaWidget, KatchaWidgetHandle } from '@katcha/react';
 
 const KatchaReact: React.FC = () => {
   const katchaRef = useRef<KatchaWidgetHandle>(null);

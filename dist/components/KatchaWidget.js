@@ -1,13 +1,16 @@
 "use strict";
 
 require("core-js/modules/es.weak-map.js");
-require("core-js/modules/web.dom-collections.iterator.js");
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
 require("core-js/modules/es.promise.js");
 require("core-js/modules/es.regexp.to-string.js");
+require("core-js/modules/web.dom-collections.iterator.js");
+require("core-js/modules/web.url.js");
+require("core-js/modules/web.url.to-json.js");
+require("core-js/modules/web.url-search-params.js");
 var _react = _interopRequireWildcard(require("react"));
 function _getRequireWildcardCache(e) { if ("function" != typeof WeakMap) return null; var r = new WeakMap(), t = new WeakMap(); return (_getRequireWildcardCache = function _getRequireWildcardCache(e) { return e ? t : r; })(e); }
 function _interopRequireWildcard(e, r) { if (!r && e && e.__esModule) return e; if (null === e || "object" != typeof e && "function" != typeof e) return { default: e }; var t = _getRequireWildcardCache(r); if (t && t.has(e)) return t.get(e); var n = { __proto__: null }, a = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var u in e) if ("default" !== u && {}.hasOwnProperty.call(e, u)) { var i = a ? Object.getOwnPropertyDescriptor(e, u) : null; i && (i.get || i.set) ? Object.defineProperty(n, u, i) : n[u] = e[u]; } return n.default = e, t && t.set(e, n), n; }
@@ -26,21 +29,22 @@ class Katcha extends _react.Component {
     this.close = this.close.bind(this);
   }
   componentDidMount() {
-    this.setID();
-    this.loadScriptWithFallback();
+    this.setState({
+      id: "katcha-widget-".concat(this.generateRandomID())
+    }, () => {
+      this.loadScriptWithFallback().catch(error => {
+        var _this$props$error_cal, _this$props;
+        return (_this$props$error_cal = (_this$props = this.props).error_callback) === null || _this$props$error_cal === void 0 ? void 0 : _this$props$error_cal.call(_this$props, error);
+      });
+    });
   }
   generateRandomID() {
     return new Date().getTime().toString(36) + Math.random().toString(36).slice(2);
   }
-  setID() {
-    this.setState({
-      id: "katcha-widget-".concat(this.generateRandomID())
-    });
-  }
   async loadScriptWithFallback() {
     const existingScript = document.head.querySelector("#katcha-script");
     const timeout = this.props.timeout || 10000;
-    if (existingScript || window.katcha) {
+    if (window.katcha || existingScript && window.katchaWidgetLoading) {
       await this.waitForScriptLoad();
       this.initializeWidget();
       return;
@@ -52,8 +56,11 @@ class Katcha extends _react.Component {
     if (this.props.api_url) {
       return [this.props.api_url];
     }
-    const domain = this.props.domain ? "?".concat(this.props.domain) : '';
-    return ["https://widget.katcha.eu/1/api.js".concat(domain), "https://widget.katcha.eu/1/api.js".concat(domain), "https://widget.katcha.eu/1/api.js".concat(domain)];
+    const url = new URL("https://widget.katcha.eu/1/api.js");
+    if (this.props.domain) {
+      url.searchParams.set("domain", this.props.domain);
+    }
+    return [url.href];
   }
   async tryLoadScript(urls, timeout) {
     for (let i = 0; i < urls.length; i++) {
@@ -93,7 +100,7 @@ class Katcha extends _react.Component {
     return this.loadScript(url, timeout);
   }
   loadScript(url, timeout) {
-    return new Promise((resolve, reject) => {
+    const loading = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = url;
       script.id = "katcha-script";
@@ -124,7 +131,6 @@ class Katcha extends _react.Component {
         }
         isSettled = true;
         cleanup();
-        window.katchaWidgetLoading = Promise.resolve();
         resolve();
       };
       script.onerror = () => {
@@ -137,20 +143,22 @@ class Katcha extends _react.Component {
       }
       document.head.appendChild(script);
     });
+    window.katchaWidgetLoading = loading;
+    return loading;
   }
   waitForScriptLoad() {
     return window.katchaWidgetLoading || Promise.resolve();
   }
   initializeWidget() {
     this.renderCaptcha();
-    this.attachEventListener();
   }
   renderCaptcha() {
+    if (!this.containerRef) return;
     if (!window.katcha) {
       console.error("Katcha library not loaded");
       return;
     }
-    const widgetId = window.katcha.render("#".concat(this.state.id), {
+    const widgetId = window.katcha.render("#".concat(this.containerRef.id), {
       "site-key": this.props["site-key"],
       size: this.props.invisible ? "invisible" : "",
       callback: this.props.callback,
@@ -167,11 +175,6 @@ class Katcha extends _react.Component {
     });
     this.setState({
       widget_id: widgetId
-    });
-  }
-  attachEventListener() {
-    window.addEventListener("katcha-token-changed-".concat(this.state.widget_id), event => {
-      // Handle token change if needed
     });
   }
   execute() {

@@ -16,8 +16,9 @@ class Katcha extends Component {
   }
 
   componentDidMount() {
-    this.setID();
-    this.loadScriptWithFallback();
+    this.setState({ id: `katcha-widget-${this.generateRandomID()}` }, () => {
+      this.loadScriptWithFallback().catch(error => this.props.error_callback?.(error));
+    });
   }
 
   generateRandomID() {
@@ -26,15 +27,11 @@ class Katcha extends Component {
     );
   }
 
-  setID() {
-    this.setState({ id: `katcha-widget-${this.generateRandomID()}` });
-  }
-
   async loadScriptWithFallback() {
     const existingScript = document.head.querySelector("#katcha-script");
     const timeout = this.props.timeout || 10000;
     
-    if (existingScript || window.katcha) {
+    if (window.katcha || (existingScript && window.katchaWidgetLoading)) {
       await this.waitForScriptLoad();
       this.initializeWidget();
       return;
@@ -49,12 +46,11 @@ class Katcha extends Component {
       return [this.props.api_url];
     }
 
-    const domain = this.props.domain ? `?${this.props.domain}` : '';
-    return [
-      `https://widget.katcha.eu/1/api.js${domain}`,
-      `https://widget.katcha.eu/1/api.js${domain}`,
-      `https://widget.katcha.eu/1/api.js${domain}`,
-    ];
+    const url = new URL("https://widget.katcha.eu/1/api.js");
+    if (this.props.domain) {
+      url.searchParams.set("domain", this.props.domain);
+    }
+    return [url.href];
   }
 
   async tryLoadScript(urls, timeout) {
@@ -98,7 +94,7 @@ class Katcha extends Component {
   }
 
   loadScript(url, timeout) {
-    return new Promise((resolve, reject) => {
+    const loading = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = url;
       script.id = "katcha-script";
@@ -136,7 +132,6 @@ class Katcha extends Component {
 
         isSettled = true;
         cleanup();
-        window.katchaWidgetLoading = Promise.resolve();
         resolve();
       };
 
@@ -154,6 +149,8 @@ class Katcha extends Component {
 
       document.head.appendChild(script);
     });
+    window.katchaWidgetLoading = loading;
+    return loading;
   }
 
   waitForScriptLoad() {
@@ -162,16 +159,16 @@ class Katcha extends Component {
 
   initializeWidget() {
     this.renderCaptcha();
-    this.attachEventListener();
   }
 
   renderCaptcha() {
+    if (!this.containerRef) return;
     if (!window.katcha) {
       console.error("Katcha library not loaded");
       return;
     }
 
-    const widgetId = window.katcha.render(`#${this.state.id}`, {
+    const widgetId = window.katcha.render(`#${this.containerRef.id}`, {
       "site-key": this.props["site-key"],
       size: this.props.invisible ? "invisible" : "",
       callback: this.props.callback,
@@ -188,15 +185,6 @@ class Katcha extends Component {
     });
 
     this.setState({ widget_id: widgetId });
-  }
-
-  attachEventListener() {
-    window.addEventListener(
-      `katcha-token-changed-${this.state.widget_id}`,
-      (event) => {
-        // Handle token change if needed
-      }
-    );
   }
 
   execute() {
